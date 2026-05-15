@@ -33,6 +33,9 @@ elseif(VCPKG_TARGET_IS_UWP)
     string(APPEND OPTIONS " --target-os=win32 --enable-w32threads --enable-d3d11va")
 elseif(VCPKG_TARGET_IS_WINDOWS)
     string(APPEND OPTIONS " --target-os=win32 --enable-w32threads --enable-d3d11va --enable-dxva2 --disable-libvpx")
+    # ffmpeg 3.3.9 的 check_yasm 与 nasm 3.x 不兼容（DEFAULT ABS deprecated 警告 + -Werror）。
+    # Windows 不是 krkr2-next 的产品平台，缺 SIMD 影响仅限 host gtest 路径，故禁掉 asm。
+    string(APPEND OPTIONS " --disable-yasm")
 elseif(VCPKG_TARGET_IS_OSX)
     string(APPEND OPTIONS " --target-os=darwin --enable-audiotoolbox --enable-videotoolbox")
 elseif(VCPKG_TARGET_IS_IOS)
