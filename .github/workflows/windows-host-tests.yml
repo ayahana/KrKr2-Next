@@ -56,13 +56,29 @@ jobs:
         working-directory: out\windows\debug
         run: ctest --output-on-failure -R core_smoke_test
 
-      - name: Upload vcpkg buildtrees logs on failure
+      - name: Collect vcpkg buildtrees logs on failure
+        if: failure()
+        shell: bash
+        run: |
+          mkdir -p "${RUNNER_TEMP}/vcpkg-logs"
+          # 只拷 .log 文件, 避开 sdl2 等里面的 Windows junction/symlink (EPERM)
+          find "${RUNNER_TEMP}/vcpkg/buildtrees" -type f -name "*.log" -print0 2>/dev/null \
+            | while IFS= read -r -d '' f; do
+                rel="${f#${RUNNER_TEMP}/vcpkg/buildtrees/}"
+                dest="${RUNNER_TEMP}/vcpkg-logs/${rel}"
+                mkdir -p "$(dirname "$dest")"
+                cp "$f" "$dest"
+              done
+          if [ -f "out/windows/debug/vcpkg-manifest-install.log" ]; then
+            cp "out/windows/debug/vcpkg-manifest-install.log" "${RUNNER_TEMP}/vcpkg-logs/"
+          fi
+          echo "Total log files: $(find "${RUNNER_TEMP}/vcpkg-logs" -type f | wc -l)"
+
+      - name: Upload collected buildtrees logs
         if: failure()
         uses: actions/upload-artifact@v4
         with:
           name: vcpkg-buildtrees-logs
           if-no-files-found: ignore
           retention-days: 7
-          path: |
-            ${{ runner.temp }}/vcpkg/buildtrees/**/*.log
-            out/windows/debug/vcpkg-manifest-install.log
+          path: ${{ runner.temp }}/vcpkg-logs/
