@@ -39,9 +39,12 @@ jobs:
         run: |
           # 不能用 --depth 1：vcpkg-configuration.json 引用历史 baseline commit，
           # shallow clone 取不到对应 tree object
-          git clone https://github.com/microsoft/vcpkg.git "$RUNNER_TEMP/vcpkg"
-          "$RUNNER_TEMP/vcpkg/bootstrap-vcpkg.bat" -disableMetrics
-          echo "VCPKG_ROOT=$RUNNER_TEMP/vcpkg" >> "$GITHUB_ENV"
+          # 全路径必须用正斜杠：RUNNER_TEMP 自带 D:\a\_temp 反斜杠，混进 cmake
+          # 字符串会让 \a 被当成无效转义（CMakeSystem.cmake 报 Invalid character escape）
+          VCPKG_DIR="${RUNNER_TEMP//\\//}/vcpkg"
+          git clone https://github.com/microsoft/vcpkg.git "$VCPKG_DIR"
+          "$VCPKG_DIR/bootstrap-vcpkg.bat" -disableMetrics
+          echo "VCPKG_ROOT=$VCPKG_DIR" >> "$GITHUB_ENV"
 
       - name: Configure (CMake + vcpkg manifest)
         shell: cmd
