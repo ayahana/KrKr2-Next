@@ -38,13 +38,10 @@ target_sources(${PROJECT_NAME} PUBLIC
 target_include_directories(${PROJECT_NAME} PUBLIC
     ${KRKR2CORE_PATH}/
     ${KRKR2CORE_PATH}/base
-    ${KRKR2CORE_PATH}/base/win32
     ${KRKR2CORE_PATH}/environ
     ${KRKR2CORE_PATH}/environ/win32
     ${KRKR2CORE_PATH}/environ/android
     ${KRKR2CORE_PATH}/environ/sdl
-    ${KRKR2CORE_PATH}/msg
-    ${KRKR2CORE_PATH}/msg/win32
     ${KRKR2CORE_PATH}/extension
     ${KRKR2CORE_PATH}/sound
     ${KRKR2CORE_PATH}/sound/win32
@@ -52,10 +49,14 @@ target_include_directories(${PROJECT_NAME} PUBLIC
     ${KRKR2CORE_PATH}/utils
     ${KRKR2CORE_PATH}/utils/win32
     ${KRKR2CORE_PATH}/visual
-    ${KRKR2CORE_PATH}/visual/ARM
-    ${KRKR2CORE_PATH}/visual/win32
-    ${KRKR2CORE_PATH}/visual/RenderScript/rs
 )
+# 清理 cocos2d 时代遗留的 include 路径——以下目录已迁移或删除：
+#   msg/         → 合并入 base/（MsgIntf.h、MsgIntf.cpp）
+#   msg/win32/   → 合并入 base/impl/（MsgImpl.h、MsgImpl.cpp）
+#   base/win32/  → 已删除（Win32 基础设施由 ANGLE/Flutter 替代）
+#   visual/ARM/  → 已删除（ARM SIMD 由 Highway 替代，见 visual/gl/tvpgl_simd_*.cpp）
+#   visual/win32/→ 已删除（Win32 渲染器由 ANGLE 替代）
+#   visual/RenderScript/rs/ → 已删除（Android RenderScript 历史包袱）
 
 add_definitions(-D__STDC_CONSTANT_MACROS -DTJS_TEXT_OUT_CRLF)
 

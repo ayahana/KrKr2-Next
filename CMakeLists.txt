@@ -87,12 +87,12 @@ if(ANDROID)
         target_link_libraries(${PROJECT_NAME} PUBLIC unofficial::breakpad::libbreakpad_client)
     endif()
 elseif(LINUX)
-    add_executable(${PROJECT_NAME} ${CMAKE_CURRENT_SOURCE_DIR}/platforms/linux/main.cpp)
+    # Linux 统一走 Flutter 壳；仅构建引擎库与可选 host 测试，不再生成独立 GUI 可执行。
+    # 原先链接的 platforms/linux/main.cpp 是 cocos2d 时代的入口，已删除。
 elseif(WINDOWS)
-    add_executable(${PROJECT_NAME}
-        ${CMAKE_CURRENT_SOURCE_DIR}/platforms/windows/main.cpp
-        ${CMAKE_CURRENT_SOURCE_DIR}/platforms/windows/game.rc
-    )
+    # Windows 统一走 Flutter 壳；仅构建引擎静态库与 host gtest 二进制，不再生成独立 GUI 可执行。
+    # 原先链接的 platforms/windows/main.cpp 是 cocos2d 时代的入口，已删除。
+    # platforms/windows/game.rc 暂保留，未来 Flutter Windows Runner 接入时可复用。
 elseif(IOS)
     # iOS uses Flutter as the app shell; only build engine libraries.
     # engine_api is built as a static library and linked into the Flutter Runner.
