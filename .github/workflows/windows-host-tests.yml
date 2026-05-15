@@ -55,3 +55,14 @@ jobs:
         shell: cmd
         working-directory: out\windows\debug
         run: ctest --output-on-failure -R core_smoke_test
+
+      - name: Upload vcpkg buildtrees logs on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: vcpkg-buildtrees-logs
+          if-no-files-found: ignore
+          retention-days: 7
+          path: |
+            ${{ runner.temp }}/vcpkg/buildtrees/**/*.log
+            out/windows/debug/vcpkg-manifest-install.log
